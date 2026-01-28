@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - FlowTrack</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .admin-container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .admin-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .stat-box { text-align: center; padding: 1.5rem; }
+        .stat-number { font-size: 2.5rem; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .stat-label { color: rgba(255, 255, 255, 0.7); margin-top: 0.5rem; }
+        .users-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        .users-table th { background: rgba(255, 255, 255, 0.1); padding: 1rem; text-align: left; border-bottom: 2px solid rgba(255, 255, 255, 0.18); }
+        .users-table td { padding: 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.18); }
+        .action-btn { padding: 0.5rem 1rem; border: none; border-radius: 8px; cursor: pointer; font-family: 'Poppins', sans-serif; margin-right: 0.5rem; }
+        .btn-view { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .btn-delete { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+    </style>
+</head>
+<body>
+    <div class="background-gradient">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="admin-container">
+        <div class="admin-header">
+            <div>
+                <h1 class="page-title">Admin Dashboard</h1>
+                <p style="color: rgba(255, 255, 255, 0.7);">Manage FlowTrack users and data</p>
+            </div>
+            <button class="btn-primary" onclick="logout()" style="width: auto; padding: 0.75rem 1.5rem;">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </button>
+        </div>
+
+        <div class="stat-grid">
+            <div class="glass-card stat-box">
+                <div class="stat-number" id="total-users">0</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="glass-card stat-box">
+                <div class="stat-number" id="total-tasks">0</div>
+                <div class="stat-label">Total Tasks</div>
+            </div>
+            <div class="glass-card stat-box">
+                <div class="stat-number" id="total-habits">0</div>
+                <div class="stat-label">Total Habits</div>
+            </div>
+            <div class="glass-card stat-box">
+                <div class="stat-number" id="active-today">1</div>
+                <div class="stat-label">Active Today</div>
+            </div>
+        </div>
+
+        <div class="glass-card">
+            <h2 style="margin-bottom: 1rem;">Registered Users</h2>
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Joined</th>
+                        <th>Streak</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-tbody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Check admin session
+        if (sessionStorage.getItem('adminLoggedIn') !== 'true') {
+            window.location.href = 'admin-login.html';
+        }
+
+        function logout() {
+            if (confirm('Logout from admin panel?')) {
+                sessionStorage.removeItem('adminLoggedIn');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function loadUsers() {
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            document.getElementById('total-users').textContent = users.length;
+
+            const tbody = document.getElementById('users-tbody');
+            if (users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 2rem; color: rgba(255, 255, 255, 0.5);">No users registered yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.id}</td>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${new Date(user.createdAt).toLocaleDateString()}</td>
+                    <td>${user.streak || 0} days</td>
+                    <td>
+                        <button class="action-btn btn-view" onclick="alert('User: ${user.name}\\nEmail: ${user.email}\\nJoined: ${new Date(user.createdAt).toLocaleDateString()}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="action-btn btn-delete" onclick="deleteUser(${user.id})">
+                            <i class="fas fa-trash"></i> Delete
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function deleteUser(userId) {
+            if (!confirm('Delete this user? This cannot be undone.')) return;
+            
+            const users = JSON.parse(localStorage.getItem('users') || '[]');
+            const updated = users.filter(u => u.id !== userId);
+            localStorage.setItem('users', JSON.stringify(updated));
+            loadUsers();
+            alert('User deleted successfully!');
+        }
+
+        loadUsers();
+    </script>
+</body>
+</html>

@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Habits - FlowTrack</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .habits-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .habit-card { text-align: center; }
+        .habit-icon { font-size: 3rem; margin-bottom: 1rem; }
+        .habit-name { font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem; }
+        .habit-progress { margin: 1.5rem 0; }
+        .progress-bar { width: 100%; height: 12px; background: rgba(255, 255, 255, 0.1); border-radius: 10px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #667eea, #764ba2); transition: width 0.3s; }
+        .habit-actions { display: flex; gap: 0.5rem; justify-content: center; margin-top: 1rem; }
+        .habit-btn { padding: 0.75rem 1.5rem; background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 16px; color: white; cursor: pointer; transition: all 0.3s; }
+        .habit-btn:hover { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; align-items: center; justify-content: center; padding: 2rem; }
+        .modal.active { display: flex; }
+        .modal-content { max-width: 500px; width: 100%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-close { background: none; border: none; color: white; font-size: 2rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="background-gradient">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="app-layout">
+        <nav class="sidebar glass-card">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon small"><i class="fas fa-bolt"></i></div>
+                    <h2 class="logo-text">FlowTrack</h2>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="tasks.html" class="nav-item"><i class="fas fa-check-circle"></i><span>Tasks</span></a></li>
+                <li><a href="timer.html" class="nav-item"><i class="fas fa-clock"></i><span>Timer</span></a></li>
+                <li><a href="habits.html" class="nav-item active"><i class="fas fa-fire"></i><span>Habits</span></a></li>
+                <li><a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-profile glass-card-mini">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <p class="user-name" id="user-name">User</p>
+                        <p class="user-role">Productive Member</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">Habits</h1>
+                <button class="btn-primary" onclick="openAddHabit()" style="width: auto; padding: 0.75rem 1.5rem;">
+                    <i class="fas fa-plus"></i> New Habit
+                </button>
+            </header>
+
+            <div class="habits-grid" id="habits-grid">
+                <div class="glass-card" style="text-align: center; padding: 3rem;">
+                    <p style="color: rgba(255, 255, 255, 0.5);">No habits yet. Click "New Habit" to get started!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Habit Modal -->
+    <div id="habit-modal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>New Habit</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form onsubmit="addHabit(event)">
+                <div class="input-group">
+                    <input type="text" id="habit-name" class="glass-input" placeholder=" " required>
+                    <label class="floating-label">Habit Name</label>
+                </div>
+                <div class="input-group">
+                    <label style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Icon (emoji)</label>
+                    <input type="text" id="habit-icon" class="glass-input" placeholder="⭐" value="⭐" maxlength="2" style="padding: 1rem; background: rgba(255, 255, 255, 0.1);">
+                </div>
+                <div class="input-group">
+                    <label style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Daily Goal</label>
+                    <input type="number" id="habit-goal" class="glass-input" value="1" min="1" style="padding: 1rem; background: rgba(255, 255, 255, 0.1);">
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Add Habit</span>
+                    <i class="fas fa-check"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) { window.location.href = 'index.html'; }
+        else { document.getElementById('user-name').textContent = currentUser.name; }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function openAddHabit() {
+            document.getElementById('habit-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('habit-modal').classList.remove('active');
+        }
+
+        function addHabit(e) {
+            e.preventDefault();
+            const name = document.getElementById('habit-name').value;
+            const icon = document.getElementById('habit-icon').value;
+            const goal = parseInt(document.getElementById('habit-goal').value);
+            
+            const habits = JSON.parse(localStorage.getItem(`habits_${currentUser.id}`) || '[]');
+            habits.push({
+                id: Date.now(),
+                name,
+                icon,
+                goal,
+                progress: 0,
+                streak: 0
+            });
+            
+            localStorage.setItem(`habits_${currentUser.id}`, JSON.stringify(habits));
+            closeModal();
+            loadHabits();
+            document.getElementById('habit-name').value = '';
+        }
+
+        function incrementHabit(id) {
+            const habits = JSON.parse(localStorage.getItem(`habits_${currentUser.id}`) || '[]');
+            const habit = habits.find(h => h.id === id);
+            if (habit && habit.progress < habit.goal) {
+                habit.progress++;
+                if (habit.progress === habit.goal) {
+                    habit.streak++;
+                    alert('Habit goal completed! 🎉 Streak: ' + habit.streak);
+                }
+                localStorage.setItem(`habits_${currentUser.id}`, JSON.stringify(habits));
+                loadHabits();
+            }
+        }
+
+        function deleteHabit(id) {
+            if (confirm('Delete this habit?')) {
+                const habits = JSON.parse(localStorage.getItem(`habits_${currentUser.id}`) || '[]');
+                const filtered = habits.filter(h => h.id !== id);
+                localStorage.setItem(`habits_${currentUser.id}`, JSON.stringify(filtered));
+                loadHabits();
+            }
+        }
+
+        function loadHabits() {
+            const habits = JSON.parse(localStorage.getItem(`habits_${currentUser.id}`) || '[]');
+            const grid = document.getElementById('habits-grid');
+            
+            if (habits.length === 0) {
+                grid.innerHTML = '<div class="glass-card" style="text-align: center; padding: 3rem;"><p style="color: rgba(255, 255, 255, 0.5);">No habits yet. Click "New Habit" to get started!</p></div>';
+                return;
+            }
+
+            grid.innerHTML = habits.map(habit => {
+                const percentage = (habit.progress / habit.goal) * 100;
+                return `
+                <div class="habit-card glass-card">
+                    <div class="habit-icon">${habit.icon}</div>
+                    <div class="habit-name">${habit.name}</div>
+                    <div class="habit-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${percentage}%"></div>
+                        </div>
+                        <p style="color: rgba(255, 255, 255, 0.7); margin-top: 0.5rem;">
+                            ${habit.progress} / ${habit.goal} completed
+                        </p>
+                        <p style="color: rgba(255, 255, 255, 0.5); font-size: 0.9rem;">
+                            🔥 ${habit.streak} day streak
+                        </p>
+                    </div>
+                    <div class="habit-actions">
+                        <button class="habit-btn" onclick="incrementHabit(${habit.id})">
+                            <i class="fas fa-plus"></i> Progress
+                        </button>
+                        <button class="habit-btn" onclick="deleteHabit(${habit.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        loadHabits();
+    </script>
+</body>
+</html>

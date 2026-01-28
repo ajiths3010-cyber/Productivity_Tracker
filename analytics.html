@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - FlowTrack</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        .analytics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; }
+        .stat-box { text-align: center; padding: 2rem; }
+        .stat-number { font-size: 3rem; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 0.5rem; }
+        .stat-label { color: rgba(255, 255, 255, 0.7); }
+        .insight-card { padding: 1.5rem; }
+        .insight-item { display: flex; align-items: center; gap: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.05); border-radius: 12px; margin-bottom: 1rem; }
+        .insight-icon { font-size: 1.5rem; }
+    </style>
+</head>
+<body>
+    <div class="background-gradient">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="app-layout">
+        <nav class="sidebar glass-card">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon small"><i class="fas fa-bolt"></i></div>
+                    <h2 class="logo-text">FlowTrack</h2>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="tasks.html" class="nav-item"><i class="fas fa-check-circle"></i><span>Tasks</span></a></li>
+                <li><a href="timer.html" class="nav-item"><i class="fas fa-clock"></i><span>Timer</span></a></li>
+                <li><a href="habits.html" class="nav-item"><i class="fas fa-fire"></i><span>Habits</span></a></li>
+                <li><a href="analytics.html" class="nav-item active"><i class="fas fa-chart-line"></i><span>Analytics</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-profile glass-card-mini">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <p class="user-name" id="user-name">User</p>
+                        <p class="user-role">Productive Member</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">Analytics</h1>
+            </header>
+
+            <div class="analytics-grid">
+                <div class="glass-card stat-box">
+                    <div class="stat-number" id="total-tasks">0</div>
+                    <div class="stat-label">Total Tasks</div>
+                </div>
+                <div class="glass-card stat-box">
+                    <div class="stat-number" id="completed-tasks">0</div>
+                    <div class="stat-label">Completed Tasks</div>
+                </div>
+                <div class="glass-card stat-box">
+                    <div class="stat-number" id="completion-rate">0%</div>
+                    <div class="stat-label">Completion Rate</div>
+                </div>
+                <div class="glass-card stat-box">
+                    <div class="stat-number" id="total-habits">0</div>
+                    <div class="stat-label">Active Habits</div>
+                </div>
+            </div>
+
+            <div class="glass-card" style="margin-top: 2rem; padding: 2rem;">
+                <h2 style="margin-bottom: 1.5rem;">Productivity Trend (Last 7 Days)</h2>
+                <canvas id="productivityChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <div class="glass-card insight-card" style="margin-top: 2rem;">
+                <h2 style="margin-bottom: 1.5rem;">Insights</h2>
+                
+                <div class="insight-item">
+                    <div class="insight-icon">📊</div>
+                    <div>
+                        <strong>Productivity Score</strong>
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;" id="productivity-score">Calculating...</p>
+                    </div>
+                </div>
+
+                <div class="insight-item">
+                    <div class="insight-icon">🎯</div>
+                    <div>
+                        <strong>Most Used Category</strong>
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;" id="most-category">No data yet</p>
+                    </div>
+                </div>
+
+                <div class="insight-item">
+                    <div class="insight-icon">🔥</div>
+                    <div>
+                        <strong>Current Streak</strong>
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;" id="current-streak">0 days</p>
+                    </div>
+                </div>
+
+                <div class="insight-item">
+                    <div class="insight-icon">💪</div>
+                    <div>
+                        <strong>Total Habit Progress</strong>
+                        <p style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;" id="habit-progress">No habits tracked</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) { window.location.href = 'index.html'; }
+        else { document.getElementById('user-name').textContent = currentUser.name; }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function loadAnalytics() {
+            // Load tasks
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser.id}`) || '[]');
+            const completedTasks = tasks.filter(t => t.completed).length;
+            
+            document.getElementById('total-tasks').textContent = tasks.length;
+            document.getElementById('completed-tasks').textContent = completedTasks;
+            
+            const completionRate = tasks.length > 0 ? Math.round((completedTasks / tasks.length) * 100) : 0;
+            document.getElementById('completion-rate').textContent = completionRate + '%';
+
+            // Load habits
+            const habits = JSON.parse(localStorage.getItem(`habits_${currentUser.id}`) || '[]');
+            document.getElementById('total-habits').textContent = habits.length;
+
+            // Productivity score
+            const score = completionRate;
+            let scoreText = 'Keep it up!';
+            if (score >= 80) scoreText = 'Excellent! You\'re crushing it! 🌟';
+            else if (score >= 60) scoreText = 'Great work! Keep going! 💪';
+            else if (score >= 40) scoreText = 'Good progress! Stay focused! 👍';
+            else if (score > 0) scoreText = 'Getting started! You got this! 🚀';
+            document.getElementById('productivity-score').textContent = `${score}/100 - ${scoreText}`;
+
+            // Most used category
+            if (tasks.length > 0) {
+                const categories = {};
+                tasks.forEach(t => {
+                    categories[t.category] = (categories[t.category] || 0) + 1;
+                });
+                const mostCategory = Object.keys(categories).reduce((a, b) => categories[a] > categories[b] ? a : b);
+                const categoryIcons = { study: '📚', work: '💼', fitness: '💪', personal: '🎯' };
+                document.getElementById('most-category').textContent = 
+                    `${categoryIcons[mostCategory] || '📌'} ${mostCategory.charAt(0).toUpperCase() + mostCategory.slice(1)} (${categories[mostCategory]} tasks)`;
+            }
+
+            // Current streak
+            document.getElementById('current-streak').textContent = `${currentUser.streak || 0} days`;
+
+            // Habit progress
+            if (habits.length > 0) {
+                const totalProgress = habits.reduce((sum, h) => sum + h.progress, 0);
+                const totalGoal = habits.reduce((sum, h) => sum + h.goal, 0);
+                const habitPercentage = Math.round((totalProgress / totalGoal) * 100);
+                document.getElementById('habit-progress').textContent = 
+                    `${totalProgress}/${totalGoal} completed (${habitPercentage}%)`;
+            }
+
+            // Create productivity chart
+            createProductivityChart(tasks, habits);
+        }
+
+        function createProductivityChart(tasks, habits) {
+            const ctx = document.getElementById('productivityChart').getContext('2d');
+            
+            // Generate last 7 days labels
+            const labels = [];
+            const taskData = [];
+            const habitData = [];
+            
+            for (let i = 6; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                labels.push(dateStr);
+                
+                // Count completed tasks for this day
+                const dayTasks = tasks.filter(t => {
+                    const taskDate = new Date(t.createdAt);
+                    return taskDate.toDateString() === date.toDateString() && t.completed;
+                });
+                taskData.push(dayTasks.length);
+                
+                // Count habit progress for this day
+                const dayHabits = habits.filter(h => h.progress > 0).length;
+                habitData.push(Math.min(dayHabits, habits.length));
+            }
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Tasks Completed',
+                            data: taskData,
+                            borderColor: 'rgb(102, 126, 234)',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Habits Done',
+                            data: habitData,
+                            borderColor: 'rgb(250, 112, 154)',
+                            backgroundColor: 'rgba(250, 112, 154, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'rgba(255, 255, 255, 0.8)',
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { 
+                                color: 'rgba(255, 255, 255, 0.6)',
+                                stepSize: 1
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: 'rgba(255, 255, 255, 0.6)' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        loadAnalytics();
+    </script>
+</body>
+</html>

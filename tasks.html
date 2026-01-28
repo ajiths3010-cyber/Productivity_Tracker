@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tasks - FlowTrack</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; }
+        .tasks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem; }
+        .task-card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px); border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.18); padding: 1.5rem; }
+        .task-header { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1rem; }
+        .task-checkbox { width: 24px; height: 24px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.3); cursor: pointer; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+        .task-checkbox.checked { background: linear-gradient(135deg, #667eea, #764ba2); border-color: transparent; }
+        .task-title { flex: 1; font-weight: 600; font-size: 1.1rem; }
+        .task-title.completed { text-decoration: line-through; opacity: 0.6; }
+        .task-delete { background: rgba(248, 113, 113, 0.2); color: #f87171; border: none; padding: 0.5rem; border-radius: 8px; cursor: pointer; }
+        .task-meta { display: flex; gap: 1rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7); }
+        .task-category { padding: 0.25rem 0.75rem; background: rgba(102, 126, 234, 0.2); border-radius: 8px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); z-index: 1000; align-items: center; justify-content: center; padding: 2rem; }
+        .modal.active { display: flex; }
+        .modal-content { max-width: 500px; width: 100%; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; }
+        .modal-close { background: none; border: none; color: white; font-size: 2rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="background-gradient">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="app-layout">
+        <nav class="sidebar glass-card">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <div class="logo-icon small"><i class="fas fa-bolt"></i></div>
+                    <h2 class="logo-text">FlowTrack</h2>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="nav-item"><i class="fas fa-home"></i><span>Dashboard</span></a></li>
+                <li><a href="tasks.html" class="nav-item active"><i class="fas fa-check-circle"></i><span>Tasks</span></a></li>
+                <li><a href="timer.html" class="nav-item"><i class="fas fa-clock"></i><span>Timer</span></a></li>
+                <li><a href="habits.html" class="nav-item"><i class="fas fa-fire"></i><span>Habits</span></a></li>
+                <li><a href="analytics.html" class="nav-item"><i class="fas fa-chart-line"></i><span>Analytics</span></a></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-profile glass-card-mini">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-info">
+                        <p class="user-name" id="user-name">User</p>
+                        <p class="user-role">Productive Member</p>
+                    </div>
+                </div>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i></button>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <h1 class="page-title">Tasks</h1>
+                <button class="btn-primary" onclick="openAddTask()" style="width: auto; padding: 0.75rem 1.5rem;">
+                    <i class="fas fa-plus"></i> New Task
+                </button>
+            </header>
+
+            <div class="tasks-grid" id="tasks-grid">
+                <div class="glass-card" style="text-align: center; padding: 3rem;">
+                    <p style="color: rgba(255, 255, 255, 0.5);">No tasks yet. Click "New Task" to get started!</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div id="task-modal" class="modal">
+        <div class="modal-content glass-card">
+            <div class="modal-header">
+                <h2>New Task</h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form onsubmit="addTask(event)">
+                <div class="input-group">
+                    <input type="text" id="task-title" class="glass-input" placeholder=" " required>
+                    <label class="floating-label">Task Title</label>
+                </div>
+                <div class="input-group">
+                    <label style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem; margin-bottom: 0.5rem; display: block;">Category</label>
+                    <select id="task-category" class="glass-input" style="padding: 1rem; background: rgba(255, 255, 255, 0.1);">
+                        <option value="study">📚 Study</option>
+                        <option value="work">💼 Work</option>
+                        <option value="fitness">💪 Fitness</option>
+                        <option value="personal">🎯 Personal</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary">
+                    <span>Add Task</span>
+                    <i class="fas fa-check"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        if (!currentUser) { window.location.href = 'index.html'; }
+        else { document.getElementById('user-name').textContent = currentUser.name; }
+
+        function logout() {
+            if (confirm('Logout?')) {
+                localStorage.removeItem('currentUser');
+                window.location.href = 'index.html';
+            }
+        }
+
+        function openAddTask() {
+            document.getElementById('task-modal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('task-modal').classList.remove('active');
+        }
+
+        function addTask(e) {
+            e.preventDefault();
+            const title = document.getElementById('task-title').value;
+            const category = document.getElementById('task-category').value;
+            
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser.id}`) || '[]');
+            tasks.push({
+                id: Date.now(),
+                title,
+                category,
+                completed: false,
+                createdAt: new Date().toISOString()
+            });
+            
+            localStorage.setItem(`tasks_${currentUser.id}`, JSON.stringify(tasks));
+            closeModal();
+            loadTasks();
+            document.getElementById('task-title').value = '';
+        }
+
+        function toggleTask(id) {
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser.id}`) || '[]');
+            const task = tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                localStorage.setItem(`tasks_${currentUser.id}`, JSON.stringify(tasks));
+                loadTasks();
+            }
+        }
+
+        function deleteTask(id) {
+            if (confirm('Delete this task?')) {
+                const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser.id}`) || '[]');
+                const filtered = tasks.filter(t => t.id !== id);
+                localStorage.setItem(`tasks_${currentUser.id}`, JSON.stringify(filtered));
+                loadTasks();
+            }
+        }
+
+        function loadTasks() {
+            const tasks = JSON.parse(localStorage.getItem(`tasks_${currentUser.id}`) || '[]');
+            const grid = document.getElementById('tasks-grid');
+            
+            if (tasks.length === 0) {
+                grid.innerHTML = '<div class="glass-card" style="text-align: center; padding: 3rem;"><p style="color: rgba(255, 255, 255, 0.5);">No tasks yet. Click "New Task" to get started!</p></div>';
+                return;
+            }
+
+            grid.innerHTML = tasks.map(task => `
+                <div class="task-card">
+                    <div class="task-header">
+                        <div class="task-checkbox ${task.completed ? 'checked' : ''}" onclick="toggleTask(${task.id})">
+                            ${task.completed ? '<i class="fas fa-check" style="color: white; font-size: 0.8rem;"></i>' : ''}
+                        </div>
+                        <div class="task-title ${task.completed ? 'completed' : ''}">${task.title}</div>
+                        <button class="task-delete" onclick="deleteTask(${task.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                    <div class="task-meta">
+                        <span class="task-category">${getCategoryIcon(task.category)} ${task.category}</span>
+                        <span>${new Date(task.createdAt).toLocaleDateString()}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function getCategoryIcon(category) {
+            const icons = { study: '📚', work: '💼', fitness: '💪', personal: '🎯' };
+            return icons[category] || '📌';
+        }
+
+        loadTasks();
+    </script>
+</body>
+</html>

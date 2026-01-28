@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login - FlowTrack</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="background-gradient">
+        <div class="gradient-orb orb-1"></div>
+        <div class="gradient-orb orb-2"></div>
+        <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="auth-screen">
+        <div class="auth-container glass-card">
+            <div class="auth-header">
+                <div class="logo-container">
+                    <div class="logo-icon">
+                        <i class="fas fa-shield-halved"></i>
+                    </div>
+                    <h1 class="logo-text">Admin Panel</h1>
+                </div>
+                <p class="auth-subtitle">Secure administrator access</p>
+            </div>
+
+            <form id="admin-login-form" class="auth-form">
+                <div class="input-group">
+                    <input type="text" id="admin-username" class="glass-input" placeholder=" " required>
+                    <i class="fas fa-user-shield input-icon"></i>
+                    <label for="admin-username" class="floating-label">Username</label>
+                </div>
+
+                <div class="input-group">
+                    <input type="password" id="admin-password" class="glass-input" placeholder=" " required>
+                    <i class="fas fa-key input-icon"></i>
+                    <label for="admin-password" class="floating-label">Password</label>
+                    <button type="button" class="password-toggle" onclick="togglePassword('admin-password')">
+                        <i class="fas fa-eye"></i>
+                    </button>
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    <span>Access Admin Panel</span>
+                    <i class="fas fa-sign-in-alt"></i>
+                </button>
+
+                <p class="auth-switch">
+                    <a href="index.html">← Back to Login</a>
+                </p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function togglePassword(inputId) {
+            const input = document.getElementById(inputId);
+            const button = input.parentElement.querySelector('.password-toggle i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.classList.remove('fa-eye');
+                button.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                button.classList.remove('fa-eye-slash');
+                button.classList.add('fa-eye');
+            }
+        }
+
+        document.getElementById('admin-login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('admin-username').value;
+            const password = document.getElementById('admin-password').value;
+            
+            if (username === 'Admin' && password === 'admin@123') {
+                sessionStorage.setItem('adminLoggedIn', 'true');
+                window.location.href = 'admin.html';
+            } else {
+                alert('Invalid credentials!');
+            }
+        });
+    </script>
+</body>
+</html>

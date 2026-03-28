@@ -114,7 +114,3 @@ Advanced analytics
 Task reminders & notifications
 
 AI productivity insights
-
-👨‍💻 Author
-
-Developed by Niranjan H
